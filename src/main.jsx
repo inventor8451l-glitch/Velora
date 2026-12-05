@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{AnimatePresence,motion}from'framer-motion';
-import{ArrowDown,ArrowLeft,ArrowRight,ArrowUpRight,Check,ChevronDown,Heart,Menu,Minus,Plus,Search,ShoppingBag,SlidersHorizontal,Sparkles,X,MoveUpRight,Instagram,Truck,ShieldCheck,RefreshCw}from'lucide-react';
+import{ArrowRight,ArrowUpRight,Check,Heart,Menu,Minus,Plus,Search,ShoppingBag,X,Truck,RefreshCw}from'lucide-react';
 import introVideo from '../VELORA_intro_silent_smooth.mp4';
 import './style.css';
 
