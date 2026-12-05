@@ -17,11 +17,11 @@ const products = [
 ];
 const money = n => 'KSh ' + n.toLocaleString('en-KE');
 function App(){
- const [introDone,setIntroDone]=useState(()=>sessionStorage.getItem('veloraIntroSeen')==='1');
+ const [introDone,setIntroDone]=useState(false);
  const [category,setCategory]=useState('All pieces');
  const [gender,setGender]=useState('All');
- const [cart,setCart]=useState([]);
- const [wishlist,setWishlist]=useState([]);
+ const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem('velora-cart')||'[]')}catch{return []}});
+ const [wishlist,setWishlist]=useState(()=>{try{return JSON.parse(localStorage.getItem('velora-wishlist')||'[]')}catch{return []}});
  const [active,setActive]=useState(null);
  const [tryOn,setTryOn]=useState(null);
  const [cartOpen,setCartOpen]=useState(false);
@@ -41,9 +41,12 @@ function App(){
  const visible=useMemo(()=>products.filter(p=>(gender==='All'||p.gender===gender||p.gender==='Unisex')&&(category==='All pieces'||p.category===category)&&(!query||p.name.toLowerCase().includes(query.toLowerCase()))),[category,gender,query]);
  const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
  useEffect(()=>{const nodes=document.querySelectorAll('[data-reveal]');const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');io.unobserve(e.target)}}),{threshold:.12});nodes.forEach(n=>io.observe(n));return()=>io.disconnect()},[introDone,category,gender]);
- useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),2200);return()=>clearTimeout(t)},[toast]);
+ useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),2600);return()=>clearTimeout(t)},[toast]);
+ useEffect(()=>{localStorage.setItem('velora-cart',JSON.stringify(cart))},[cart]);
+ useEffect(()=>{localStorage.setItem('velora-wishlist',JSON.stringify(wishlist))},[wishlist]);
+ useEffect(()=>{document.body.style.overflow=(introDone&&(!cartOpen&&!searchOpen&&!menuOpen&&!active&&!tryOn))?'':'hidden';return()=>{document.body.style.overflow=''}},[introDone,cartOpen,searchOpen,menuOpen,active,tryOn]);
  useEffect(()=>{const move=e=>{document.documentElement.style.setProperty('--mx',e.clientX+'px');document.documentElement.style.setProperty('--my',e.clientY+'px')};window.addEventListener('pointermove',move);return()=>window.removeEventListener('pointermove',move)},[]);
- const finishIntro=()=>{sessionStorage.setItem('veloraIntroSeen','1');setIntroDone(true)};
+ const finishIntro=()=>setIntroDone(true);
  useEffect(()=>{const handler=e=>{setTryOn(e.detail);setActive(null);setFabric(e.detail.color);setRotation(0)};window.addEventListener('velora-open-tryon',handler);return()=>window.removeEventListener('velora-open-tryon',handler)},[]);
  const add=(p)=>{setCart(old=>{const found=old.find(x=>x.id===p.id);return found?old.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x):[...old,{...p,qty:1,size}]});setToast('Added to your bag')};
  const toggleWish=id=>setWishlist(w=>w.includes(id)?w.filter(x=>x!==id):[...w,id]);
@@ -56,7 +59,7 @@ function App(){
  const onPointerUp=()=>setDragging(false);
  return <div className="app">
   <div className="cursor-glow"/>
-  <AnimatePresence>{!introDone&&<motion.div className="intro" initial={{opacity:1}} exit={{opacity:0}} transition={{duration:1.1}}><video className="intro-video" src={intro} autoPlay muted playsInline onEnded={finishIntro} onError={finishIntro}/><div className="intro-shade"/><motion.div className="intro-word" initial={{opacity:0,y:18,letterSpacing:'.6em'}} animate={{opacity:1,y:0,letterSpacing:'.42em'}} transition={{delay:.7,duration:1.5}}>VELORA</motion.div><div className="intro-bottom"><span>THE ART OF DRESSING</span><button onClick={finishIntro}>ENTER THE HOUSE <ArrowUpRight size={14}/></button></div></motion.div>}</AnimatePresence>
+  <AnimatePresence>{!introDone&&<motion.div className="intro" initial={{opacity:1}} exit={{opacity:0}} transition={{duration:1.1}}><video className="intro-video" src={intro} autoPlay muted playsInline preload="auto" onLoadedMetadata={e=>{e.currentTarget.currentTime=0;const play=e.currentTarget.play();if(play?.catch)play.catch(()=>setToast('Tap ENTER THE HOUSE to continue.'))}} onEnded={finishIntro} onError={()=>setToast('The intro video could not be loaded. Please use ENTER THE HOUSE.')} /><div className="intro-shade"/><motion.div className="intro-word" initial={{opacity:0,y:18,letterSpacing:'.6em'}} animate={{opacity:1,y:0,letterSpacing:'.42em'}} transition={{delay:.7,duration:1.5}}>VELORA</motion.div><div className="intro-bottom"><span>THE ART OF DRESSING</span><button onClick={finishIntro}>ENTER THE HOUSE <ArrowUpRight size={14}/></button></div></motion.div>}</AnimatePresence>
   <div className="announcement">COMPLIMENTARY DELIVERY ON ORDERS OVER KSh 25,000 <span>—</span> DISCOVER THE NEW SEASON</div>
   <header className="header">
    <button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(true)} aria-label="Open menu"><Menu/></button>
