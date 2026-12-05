@@ -44,6 +44,7 @@ function App(){
  useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(''),2200);return()=>clearTimeout(t)},[toast]);
  useEffect(()=>{const move=e=>{document.documentElement.style.setProperty('--mx',e.clientX+'px');document.documentElement.style.setProperty('--my',e.clientY+'px')};window.addEventListener('pointermove',move);return()=>window.removeEventListener('pointermove',move)},[]);
  const finishIntro=()=>{sessionStorage.setItem('veloraIntroSeen','1');setIntroDone(true)};
+ useEffect(()=>{const handler=e=>{setTryOn(e.detail);setActive(null);setFabric(e.detail.color);setRotation(0)};window.addEventListener('velora-open-tryon',handler);return()=>window.removeEventListener('velora-open-tryon',handler)},[]);
  const add=(p)=>{setCart(old=>{const found=old.find(x=>x.id===p.id);return found?old.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x):[...old,{...p,qty:1,size}]});setToast('Added to your bag')};
  const toggleWish=id=>setWishlist(w=>w.includes(id)?w.filter(x=>x!==id):[...w,id]);
  const changeQty=(id,d)=>setCart(c=>c.map(x=>x.id===id?{...x,qty:Math.max(0,x.qty+d)}:x).filter(x=>x.qty>0));
